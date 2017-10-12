@@ -1,6 +1,6 @@
-# Plink QC Pipeline
-### Pagé Goddard
-##### Oct 6 2017
+#### Plink QC Pipeline
+#### Pagé Goddard
+#### Oct 6 2017
 ---
 ## Content
 * [Resources](#resources)
