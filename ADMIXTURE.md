@@ -1,4 +1,4 @@
-# ADMIXTURE Tutorial
+#### ADMIXTURE Tutorial
 #### Pagé Goddard
 #### Sep 28, 2017
 ___
