@@ -1,17 +1,45 @@
-#### GENESIS PC-Relate Tutorial
+# GENESIS PC-Relate Tutorial
 #### Pagé Goddard
+#### Sep 28, 2017
 ---
-"`GENESIS` uses `PC-AiR` for **population structure** inference that is robust to known or cryptic relatedness, and it uses `PC-Relate` for accurate **relatedness estimation** in the presence of population structure, admixutre, and departures from Hardy-Weinberg equilibrium."
+`GENESIS` is an **R-based** pipeline developed by **TOPMed**. It uses `PC-AiR` for **population structure** inference that is robust to known or cryptic relatedness, and it uses `PC-Relate` for accurate **relatedness estimation** in the presence of population structure, admixutre, and departures from Hardy-Weinberg equilibrium.
 
+### Contents
+* [Resources](#resources)
+* [Required Libraries](#lib)
+* [Input File Options](#inputs)
+    - [PLINK binaries](#in_plink)
+    - [GDS](#in_gds)
+    - [R-matrix](#in_mat)
+* [Calculating pairwise measures of ancestry divergence](#div)
+    - [with KING](#king)
+    - [with SNPRelate in R](#snprel)
+* [PC-AiR estimation of population structure](#pcair)
+    - [Inputs](#air_in)
+    - [PC-AiR Command](#air_run)
+    - [Outputs](#air_out)
+    - [Options](#air_options)
+    - [Plotting Principle Components](#air_plots)
+* [PC-Relate estimation of recent relatedness](#pcrel)
+    - [Inputs](#rel_in)
+    - [PC-AiR Command](#rel_run)
+    - [Outputs](#rel_out)
+    - [Parse Output](#rel_parse)
+    - [Convert to GCTA-friendly format]
+
+<a name="resources"></a>
 ### Resources
+Genesis
 
-[GENESIS Vignette](https://rdrr.io/bioc/GENESIS/f/vignettes/pcair.Rmd), 
-[Bioconductor Vignette](https://www.bioconductor.org/packages/devel/bioc/vignettes/GENESIS/inst/doc/pcair.html#plink-files)
+* [GENESIS Vignette](https://rdrr.io/bioc/GENESIS/f/vignettes/pcair.Rmd)
+* [Bioconductor Vignette](https://www.bioconductor.org/packages/devel/bioc/vignettes/GENESIS/inst/doc/pcair.html#plink-files)
 
-[KING Documentation](http://people.virginia.edu/~wc9c/KING/manual.html)
+External packages
 
-[SNPRelate](https://www.rdocumentation.org/packages/SNPRelate/versions/1.6.4)
+* [KING Documentation](http://people.virginia.edu/~wc9c/KING/manual.html)
+* [SNPRelate](https://www.rdocumentation.org/packages/SNPRelate/versions/1.6.4)
 
+<a name="lib"></a>
 ### Libraries
 ```R
 # be sure to install biocLite
@@ -22,16 +50,21 @@ library(GWASTools)
 library(SNPRelate)
 library(gdsfmt)
 ```
+**Errors:**
+If you are having difficulty installing the necessary packages, you may need to update your R environment. This means ensuring that your **R** is up-to-date and your **R-studio** 
 
+<a name="inputs"></a>
 ### Input Files
 GENESIS uses a model-free approach and thus requires only the genotype file and no externally calculated ancestry proportions. The functions in the `GENESIS` package read genotype data from a GenotypeData class object created by the `GWASTools` package. Through the use of `GWASTools`, a `GenotypeData` class object can easily be created from:
 
-* Plink Files
+##### Your input can be in one of these three forms
+* Plink Files (.bim .bed .fam)
 * GDS File
 * R Matrix of Genotype Data
 
+<a name="in_plink"></a>
 #### PLINK files
-The `SNPRelate` package provides the `snpgdsBED2GDS` function to convert binary PLINK files into a GDS file.
+The `SNPRelate` package provides the `snpgdsBED2GDS` function to convert binary PLINK files into a GDS file. 
 
 file       | description
 -----------|-----------
@@ -41,11 +74,15 @@ file       | description
 `out.gdsfn`|path for output GDS file
 
 ```R
+# convert to gds with SNPRelate
 snpgdsBED2GDS(bed.fn = "genotype.bed", bim.fn = "genotype.bim", fam.fn = "genotype.fam", out.gdsfn = "mygenotype.gds")
+
+# Then continue with GDS file instructions:
+mygeno <- GdsGenotypeReader(filename = "PATH_TO/mygenotype.gds")
+myenoData <- GenotypeData(geno)
 ```
 
-Then continue with GDS file instructions:
-
+<a name="in_gds"></a>
 #### GDS files
 
 ```R
@@ -53,6 +90,7 @@ mygeno <- GdsGenotypeReader(filename = "PATH_TO/mygenotype.gds")
 myenoData <- GenotypeData(geno)
 ```
 
+<a name="in_mat"></a>
 #### R Matrix
 file       | description
 -----------|-----------
@@ -68,9 +106,11 @@ mygeno <- MatrixGenotypeReader(genotype = genotype, snpID = snpID, chromosome = 
 mygenoData <- GenotypeData(mygeno)
 ```
 
-### Pairwise Measures of Ancestry Divergence
+<a name="div"></a>
+### Calculating pairwise measures of ancestry divergence
 Identifying a **mutually unrelated** and **ancestry representative** subset of individuals. `KING-robust` kinship coefficient estimator provides negative estimates for unrelated pairs with divergent ancestry to prioritize ancestrally-diverse individuals for the representative subset. Can be calculated with `KING-robust` from `GENESIS` or `snpgdsIBDKING` from `SNPRelate`.
 
+<a name="king"></a>
 ##### with KING-robust
 ###### KING (external [program](http://people.virginia.edu/~wc9c/KING/manual.html))
 * **input**: PLINK binary ped bile  `genotype.bed`
@@ -134,6 +174,7 @@ KINGmat[1:5,1:5]
 ##  NA19703  0.0014 -0.0039 -0.0104 -0.0134  0.5000
 ```
 
+<a name="snprel"></a>
 ##### with SNPRelate
 ###### prefered since it can be done without leaving R
 The vignette states: "Alternative to running the KING software, the `snpgdsIBDKING` function from the `SNPRelate` package can be used to calculate the KING-robust estimates directly from a GDS file. The ouput of this function contains a matrix of pairwise estimates, which can be used by the `GENESIS` functions" **this is a lie** You must extract the matrix and prepend the IIDs as row and column names.
@@ -198,11 +239,13 @@ KINGmat[1:5,][,1:5]
 ##  VA70028 -0.0190361844 -0.034309866 -0.018097203 -0.0248054274  0.50000000
 ```
 
+<a name="pcair"></a>
 ### Running PC-AIR
 Uses pairwise measure sof kinship and ancestry divergence to determine the unrelated and representative subset for analysis. 
 
 The KING-robust estimates are always used as measures of ancestry divergence for unrelated pairs of individuals; can also be used as measures of kinship for relatives (NOTE: they may be biased measures of kinship for admixed relatives with different ancestry)
 
+<a name="air_in"></a>
 ###### Input:
 input | description
 ------|------
@@ -210,6 +253,8 @@ input | description
 `kinMat` | matrix of pairwise kinship coefficient estimates (KING-robust estimates or other source)
 `divMat` | matrix of pairwise measures of ancestry divergence (KING-robust estimates)
 
+<a name="air_run"></a>
+###### Command:
 ```R
 # run PC-AiR
 mypcair <- pcair(genoData = mygenoData, kinMat = KINGmat, divMat = KINGmat)
@@ -231,6 +276,7 @@ You should see the following verbage:
     Concatenating Results...
 ```
 
+<a name="air_out"></a>
 ###### Output: 
 
 ```R
@@ -257,6 +303,7 @@ summary(mypcair)
     SNPs Used: 644529
 ```
 
+<a name="air_options"></a>
 ###### Options
 
 using a reference population alongside sample; perhaps to determine which PCs capture which ancestral groups
@@ -267,6 +314,7 @@ using a reference population alongside sample; perhaps to determine which PCs ca
     pcair(genoData = mygenoData,  kinMat = KINGmat, divMat = KINGmat, unrel.set = IDs) # IDs of individuals from ref panel included in mygenoDate; partition IDs first, then sample
 ```
 
+<a name="air_plots"></a>
 ###### Plotting PC-Air PCs
 
 `plot` method provided by `GENESIS` package. Each point represents one individual. Visualization of population structure to **identify clusters of individuals with similar ancestry**. Can by altered by standard `plot` function manipulation. [Basis](https://www.rdocumentation.org/packages/graphics/versions/3.4.0/topics/plot) and [More Details](http://www.statmethods.net/advgraphs/parameters.html)
@@ -281,9 +329,11 @@ plot(mypcair)
 plot(mypcair, vx = 3, vy = 4)
 ```
 
+<a name="pcrel"></a>
 ### Running PC-Relate
 Provides **genetic relatedness estimates**. Uses top PCs from PC-Air (ancestry capturing components) to adjust for population structure & individual ancestry in sample.
 
+<a name="rel_in"></a>
 ###### Input:
 
 input | file | description
@@ -292,6 +342,9 @@ input | file | description
 `genoData` | `mygenoData` | GenotypeData class object
 `pcMat` | `mypcair`$`vectors[,1:n]` | matrix; columns are PCs 1 - n
 
+
+<a name="rel_run"></a>
+###### Command:
 ```r
 # run PC-Relate
 mypcrelate <- pcrelate(genoData = HapMap_genoData, pcMat = mypcair$vectors[,1:2], training.set = mypcair$unrels)
@@ -310,6 +363,7 @@ You should see the following verbiage:
     Performing Small Sample Correction...
 ```
 
+<a name="rel_out"></a>
 ###### Output:
 * `write.to.gds = FALSE` = pcrelate obj (default)
 * `write.to.gds = TRUE` = gds file `tmp_pcrelate.gds`
@@ -320,6 +374,7 @@ packages(gdsfmt)
 mypcrelate <- openfn.gds("tmp_pcrelate.gds")
 ```
 
+<a name="rel_parse"></a>
 ###### to parse PCRelate outputs:
 
 command | description
@@ -384,4 +439,4 @@ cut -d' ' -f 1-5 test.file | head -5 -
 test.file[1:5,][,1:5]
 ```
 
-## \# QED \#
+# \# QED \#
