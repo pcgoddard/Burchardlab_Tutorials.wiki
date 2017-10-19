@@ -51,7 +51,7 @@ library(SNPRelate)
 library(gdsfmt)
 ```
 **Errors:**
-If you are having difficulty installing the necessary packages, you may need to update your R environment. This means ensuring that your **R** is up-to-date and your **R-studio** 
+If you are having difficulty installing the necessary packages, you may need to update your R environment. This means ensuring that your **R** is up-to-date and your **R-studio** is the latest download version. 
 
 <a name="inputs"></a>
 ### Input Files
