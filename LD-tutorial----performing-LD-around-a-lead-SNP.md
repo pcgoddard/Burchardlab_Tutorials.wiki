@@ -51,7 +51,7 @@ PLINK is a very user-friendly and easy to learn program.  Resources about PLINK 
 
 To perform a lead SNP LD analysis use the following command:
 
-    plink --bfile <bedfile prefix> --chr <chr #> --from-bp <-1Mb from lead SNP> --to-bp <+1Mb from lead SNP> --r2 dprime --ld-window-r2 0.8 --ld-snp <lead SNP id> --out <outfile prefix>
+    plink --bfile <bedfile prefix> --chr <chr #> --from-bp <-1Mb from lead SNP> --to-bp <+1Mb from lead SNP> --r2 --ld-window-r2 0.8 --ld-snp <lead SNP id> --out <outfile prefix>
 
 You will get an output of the following:
 
@@ -64,7 +64,6 @@ You will get an output of the following:
 | BP_B  | Base pair coordinate of the second variant  |
 | SNP_B  | ID of the second variant  |
 | R2  | Correlation coefficient  |
-| DP  | Lewontin's D-prime |
 
 Unfortunately, the output isn't formatted well because the output separates columns by a series of spaces. This is not preferable if you intend to perform further analysis with the results i.e. an association analysis.  To correct for this issue, use the following command to output a CSV file.
 
@@ -75,25 +74,25 @@ Unfortunately, the output isn't formatted well because the output separates colu
 A "meta LD analysis" can be performed by using the max and min positions of the union of the results from the three separate LD runs. For example, say you have the following results from your ethnically-stratified LD analysis:
 
     # AF
-    CHR_A         BP_A             SNP_A  CHR_B         BP_B             SNP_B           R2           DP 
-    19     18141996   19:18141996:C:T     19     18141950   19:18141950:T:C     0.902143            1 
-    19     18141996   19:18141996:C:T     19     18141996   19:18141996:C:T            1            1 
-    19     18141996   19:18141996:C:T     19     18142423   19:18142423:T:C     0.894456            1 
-    19     18141996   19:18141996:C:T     19     18142682   19:18142682:T:C     0.858933     0.990475 
+    CHR_A         BP_A             SNP_A  CHR_B         BP_B             SNP_B           R2
+    19     18141996   19:18141996:C:T     19     18141950   19:18141950:T:C     0.902143
+    19     18141996   19:18141996:C:T     19     18141996   19:18141996:C:T            1
+    19     18141996   19:18141996:C:T     19     18142423   19:18142423:T:C     0.894456
+    19     18141996   19:18141996:C:T     19     18142682   19:18142682:T:C     0.858933 
 
     # PR
-    CHR_A         BP_A             SNP_A  CHR_B         BP_B             SNP_B           R2           DP 
-    19     18141996   19:18141996:C:T     19     18141950   19:18141950:T:C     0.901888            1 
-    19     18141996   19:18141996:C:T     19     18141996   19:18141996:C:T            1            1 
-    19     18141996   19:18141996:C:T     19     18142423   19:18142423:T:C     0.901811            1 
-    19     18141996   19:18141996:C:T     19     18142682   19:18142682:T:C      0.87746     0.988855 
+    CHR_A         BP_A             SNP_A  CHR_B         BP_B             SNP_B           R2
+    19     18141996   19:18141996:C:T     19     18141950   19:18141950:T:C     0.901888
+    19     18141996   19:18141996:C:T     19     18141996   19:18141996:C:T            1
+    19     18141996   19:18141996:C:T     19     18142423   19:18142423:T:C     0.901811
+    19     18141996   19:18141996:C:T     19     18142682   19:18142682:T:C      0.87746 
 
     # MX
-     CHR_A         BP_A             SNP_A  CHR_B         BP_B             SNP_B           R2           DP 
-    19     18141996   19:18141996:C:T     19     18141950   19:18141950:T:C     0.969005            1 
-    19     18141996   19:18141996:C:T     19     18141996   19:18141996:C:T            1            1 
-    19     18141996   19:18141996:C:T     19     18142075   19:18142075:G:A      0.66809            1 
-    19     18141996   19:18141996:C:T     19     18142423   19:18142423:T:C     0.968828            1 
+     CHR_A         BP_A             SNP_A  CHR_B         BP_B             SNP_B           R2
+    19     18141996   19:18141996:C:T     19     18141950   19:18141950:T:C     0.969005
+    19     18141996   19:18141996:C:T     19     18141996   19:18141996:C:T            1
+    19     18141996   19:18141996:C:T     19     18142075   19:18142075:G:A      0.66809
+    19     18141996   19:18141996:C:T     19     18142423   19:18142423:T:C     0.968828
 
 
 Your "meta LD analysis" should limit the window to search for SNPs in LD with the lead SNP from `18141950` to `18142682`
