@@ -1,6 +1,7 @@
 # PARIS Tutorial: Pathway Analysis
 #### Pagé Goddard
 #### Oct 9, 2017
+---
 
 ## Contents
 * [Resources](#resources)
@@ -8,6 +9,7 @@
 * [Intro: What is PARIS?](#intro)
 * [PARIS Vignette](#vignette)
     - [1) Build your database](#database)
+        + [databse sources](#sources)
     - [2) Prepare input files](#inputs)
         + [SNP/Position file format](#snp)
         + [get LD Region file format](#ld)
@@ -15,6 +17,7 @@
         + [format LD region file](#get_ld)
     - [3) Run PARIS](#paris)
         + [Customize your script](#customize)
+        + [User-defined Knowledge](#user)
         + [Troubleshooting](#errors)
         + [Run times](#runtime)
     - [4) Understand PARIS results](#results)
@@ -147,71 +150,64 @@ ls
 
 *note: the LOKI database has been build on the server and is available in the **pgoddard** directory*
 
+<a name="sources"></a>
+##### database sources
+
+Source | URL | Summary
+-------|-----|--------
+KEGG | [http://www.genome.jp/kegg/pathway.html](http://www.genome.jp/kegg/pathway.html) |**metabolic and pathway data** 
+BioGRID| [http://thebiogrid.org](http://thebiogrid.org)| Repository of **genetic and protein interaction data** from model organisms and humans; used to link position and region data to interaction information.
+NCBI dbSNP| [http://www.ncbi.nlm.nih.gov/snp](http://www.ncbi.nlm.nih.gov/snp)| Database of SNPs and multiple small-scale variations (insertions, deletions, microsatellites and non-polymorphic variants). Includes a **complete list of known human SNPs** and their base pair positions relative to the human reference genome. Biofilter uses the data of dbSNP in two ways: connecting **SNP identifiers to genomic positions** and **updating retired identifiers** to current identifiers.
+NCBI Gene / “Entrez” | [http://www.ncbi.nlm.nih.gov/gene](http://www.ncbi.nlm.nih.gov/gene) |Search engine for many discrete health sciences databases at the NCBI. Provides an extensive **list of known human genes**, their beginning and ending base pair positions, and many alternate names and cross-referenced database identifiers. This data is used to **connect gene symbols to their genomic regions**, and to **connect equivalent gene symbols and identifiers to each other**.
+Gene Ontology (GO) | [http://www.geneontology.org](http://www.geneontology.org) |The Gene Ontology database defines terms representing gene product properties, such as **cellular components**, **molecular function**, and **biological processes**, within a hierarchical tree of ontology groups and related proteins.
+NHGRI GWAS Catalog | [http://www.genome.gov/gwastudies](http://www.genome.gov/gwastudies) | The NHGRI GWAS Catalog provides **associations between SNPs and various phenotypes** which were discovered via genome-wide association studies (GWAS).
+MINT | [http://mint.bio.uniroma2.it/mint/Welcome.do](http://mint.bio.uniroma2.it/mint/Welcome.do) | The Molecular Interaction database contains **experimentally verified protein-protein interactions** from the scientific literature, which are used in Biofilter for **linking position and region data to interacting protein pairs**.
+NetPath | [http://www.netpath.org](http://www.netpath.org) | The NetPath database consists of **curated human signaling pathways** which are used by Biofilter.
+OregAnno | [http://www.oreganno.org/oregano](http://www.oreganno.org/oregano) | The Open REGulatory ANNOtation database is used by Biofilter for curation information about **known regulatory elements from the scientific literature**.
+Pfam | [http://pfam.sanger.ac.uk](http://pfam.sanger.ac.uk) | The Pfam database is a large collection of **protein families**. The annotation of data respective to proteins within Biofilter is based on the information from Pfam.
+PharmGKB | [http://www.pharmgkb.org](http://www.pharmgkb.org) | Biofilture currently uses this database for **pathway based data**, future releases of Biofilter will also include gene-drug associations and pharmacological association study results.
+Reactome | [http://www.reactome.org/ReactomeGWT/entrypoint.html](http://www.reactome.org/ReactomeGWT/entrypoint.html) | Biofilter uses the information contained in Reactome to establish **pathway and network relationships between genes**.
+UCSC genome browser| [http://genome.ucsc.edu](http://genome.ucsc.edu) | This source provides access to a growing database of genomic sequence and annotations for a wide variety of organisms, currently we use the UCSC for **location information for evolutionary conserved regions (ECRs)** for Biofilter and to acess OregAnno’s regulatory region data.
+
 <a name="inputs"></a>
 #### 2) Set up data
 
 ###### PARIS inputs
 <a name="snp"></a>
 1. SNP/test file (note the commented headers)
-    1. --paris-snp-file *snps.txt*
 
-        #rs | chr | pval
-        ---|-----|-----
-        rs123456 | 1 | 0.0001
-        rs678910 | 1 | 0.025
-        
-            or
+    a. --paris-snp-file *snps.txt*
 
-    2. --paris-position-file *pos.txt*
+#rs| chr | pval
+---|-----|-----
+rs123456 | 1 | 0.0001
+rs678910 | 1 | 0.025
 
-        #chr | label    | ignored | position | chr | pval
-        ----|----------|---------|----------|-----|-----
-        1   | rs123456 | -       | 123456   | 1   | 0.0001
-        5   | cpg388   | -       | 89101112 | 5   | 0.025
+    b. --paris-position-file *pos.txt*
+
+#chr| label    | ignored | position | chr | pval
+----|----------|---------|----------|-----|-----
+1   | rs123456 | -       | 123456   | 1   | 0.0001
+5   | cpg388   | -       | 89101112 | 5   | 0.025
 
 <a name="ld"></a>
 2. LD Block Regions
-    * --region-file *LD.file*
-        
-        #chr | start | stop
-        -----|-------|-----
-        1    | 12356 | 14000
 
-            or
+    --region-file *LD.file*
 
-        #chr |label  |start |stop
-        -----|-------|------|-
-        1    |block1 |12356 | 14000
+#chr | start | stop
+-----|-------|-----
+1    | 12356 | 14000
+
+    or
+
+#chr |label  |start |stop
+-----|-------|------|-
+1    |block1 |12356 | 14000
 
 <a name="get_snps"></a>
-###### 1) Gather data: SNP/Position File
+###### Generate SNP/Position File
 *note**:*** not all GWAS/snp association results will have rsIDs. **genotyped** snps may have rsIDs but **imputed** snps will not. When rsIDs are not given for every variant, you will need to format a position file.
-
-Imputed GWAS output (from plink)**:**
-```
-# imputed SNPs do not have rsIDs assigned to them; nor will other genome features like methylation sites
-
- CHR               SNP         BP   A1       TEST    NMISS       BETA         STAT            P
-   1      1:567867:A:G     567867    G        ADD      165     -304.4       -1.107       0.2698
-   1      1:636975:A:G     636975    A        ADD      165      475.5        1.267        0.207
-   1      1:665401:C:T     665401    T        ADD      165      421.5        0.964       0.3365
-   ...
-```
-```r
-## convert to `--paris-position-file` format in R
-
-# read in data
-df <- read.table("PATH/TO/mygwas.assoc.linear", sep = "\t", header = T)
-
-# extract pertinent columns in required order
-paris <- df[ , c("CHR", "SNP", "A1", "BP", "CHR", "P")] # note repeated "CHR" column
-
-# rename columns with commented header
-colnames(paris) <- c("#chr", "label", "ref_allele", "position", "chr", "pval") # note: "ref_allele" column is our 'ignored' columns
-
-# save file
-write.table(paris, "PATH/TO/paris_positions.txt", row.names = F, quote = F)
-```
 
 Genotyped SNP GWAS output (from plink)**:**
 ```
@@ -220,7 +216,6 @@ Genotyped SNP GWAS output (from plink)**:**
  CHR               SNP         BP   A1       TEST    NMISS       BETA         STAT            P
    1     rs112750067     10327      G        ADD      165     -304.4       -1.107       0.2698
    1     rs56289060     10433    A        ADD      165      475.5        1.267        0.207
-   1      rs112155239     10440    T        ADD      165      421.5        0.964       0.3365
    ...
 ```
 ```r
@@ -238,8 +233,34 @@ colnames(paris) <- c("#rsid","chr","pval")
 # save file
 write.table(paris, "PATH/TO/paris_snps.txt", row.names = F, quote = F)
 ```
+
+Imputed GWAS output (from plink)**:**
+```
+# imputed SNPs do not have rsIDs assigned to them; nor will other genome features like methylation sites
+
+ CHR               SNP         BP   A1       TEST    NMISS       BETA         STAT            P
+   1      1:567867:A:G     567867    G        ADD      165     -304.4       -1.107       0.2698
+   1      1:636975:A:G     636975    A        ADD      165      475.5        1.267        0.207
+   ...
+```
+```r
+## convert to `--paris-position-file` format in R
+
+# read in data
+df <- read.table("PATH/TO/mygwas.assoc.linear", sep = "\t", header = T)
+
+# extract pertinent columns in required order
+paris <- df[ , c("CHR", "SNP", "A1", "BP", "CHR", "P")] # be sure to include the repeated "CHR" column
+
+# rename columns with commented header
+colnames(paris) <- c("#chr", "label", "ref_allele", "position", "chr", "pval") # note: "ref_allele" column is our 'ignored' column
+
+# save file
+write.table(paris, "PATH/TO/paris_positions.txt", row.names = F, quote = F)
+```
+
 <a name="get_ld"></a>
-###### 2) Gather data: LD regions
+###### Generate LD regions
 * calculate your own simple high-LD region list using [plink](http://zzz.bwh.harvard.edu/plink/ld.shtml)
 * typical threshold for "high LD" is an `r^2 >= 0.8`
 * LD-Spline can be used for a more robust calculation
@@ -296,18 +317,21 @@ head paris_LD_GALA2_mergedLAT-LATP_noParents_030816_rsID_r2_0.8.txt
 
 ```bash
 # Set variables
-date="171017"
-wrkdir="/media/BurchardRaid01/LabShare/Home/pgoddard/wrkdir_PARIS"
-ldregions="/media/BurchardRaid01/LabShare/Home/pgoddard/wrkdir_PARIS/paris_LD_GALA2_mergedLAT-LATP_noParents_030816_rsID_r2_0.8.txt"
-positions_cold="paris_positionfile_cold_illness_methylation.txt"
-mydata="sugg_methyldat_cold_171012"
-sig="0.0000001556"
-sugg="0.00000311"
+wd="/media/BurchardRaid01/LabShare/Home/pgoddard/wrkdir_paris_wgsbdr"
+loki="/media/BurchardRaid01/LabShare/Home/pgoddard/bin/loki-170831.db"
+permute="10000" # default # is 1000; recommend at least 10,000
+maxp="0.05" # sets maximum output p-value for PARIS; reduces computation burden if PARIS isn't calculating p-values above cutoff threshold of 0.05
+sigp="0.0001" # sets significance threshold for input data (default is 0.05); recommended if working with WGS or imputed data
+list="kegg" # netpath reactome go # space-delimited list of databases of interests (reduces number of tests and run time)
+today="yymmdd" # set to run date
+ld="/media/BurchardRaid01/LabShare/Home/pgoddard/keys_grm_genesis_gwas/LD_sage_rsq03_snpid_updated_nodup_snp_rsid_merged_r2_0.8.ld" # ld regions
+snp="$wd/SNP_sage_mergedLAT-LATP_noParents_030816_rsID.txt" # position / snp file
+out_sage="p0001_Result_sage_wgsbdr_perm${permute}_kegg_${today}" # name of output
 
 # Run Paris
-time biofilter.py --knowledge loki-170831.db --grch-build-version 37 \ # biofilter inputs
---paris --paris-position-file $positions_cold --region-file $ldregions \ # paris input files
---paris-p-value $sugg --paris-details --prefix ${mydata} # paris options
+time biofilter.py --knowledge loki-170831.db --grch-build-version 37 --source $list \ # biofilter inputs
+--paris --paris-position-file $snp --region-file $ld \ # paris input files
+--paris-p-value $sigp --paris-details --prefix $out # paris options
 
 # 'time' is not necessary; it will just tell you how long your command needed to run
 ```
@@ -321,9 +345,6 @@ real    4m15.565s # run time
 user    4m11.877s
 sys     0m3.947s
 
-# using bonferroni-corrected significance resulted in no pathways with p < 1
-
-
 ```
 
 <a name="customize"></a>
@@ -331,28 +352,65 @@ sys     0m3.947s
 
 * `--source dbSNP KEGG etc.` - limit databases
 * `--region-match-bases [n]` `--region-match-percentage [%]` - replace [x] with numeric value; by default PARIS considers a feature-gene overlap valid if at least one basepair is shared (i.e. default is --region-match-bases 1); higher value requires more overlap; negative value indicates "within n bases of gene"
-* `--paris-p-value [p]` - control p-value threshold of input file for PARIS to consider significant; default = 0.05.**this should be adjusted since default does not adjust for multiple testing error in your association**
+* `--paris-p-value [p]` - control p-value threshold of input file for PARIS to consider significant; default = 0.05. this should be adjusted if you are working with whole genome or imputed data (0.05 is too lenient with that many data points)
 * `--paris-permutation-count [n]` - default is 1000 permutations yielding precision of 0.0001 false positives; this gives you a minimum p-value of <0.0001. If you perform 10 permutations, you'll have a min p of <0.1. You sacrifice precision for speed.
 * `--paris-bin-size [n]` - default 10,000. when PARIS permutes a gene/pathway, it randomly replaces all the features with features of similar size (relative to input SNP/position count, not genomic region size), pulling from a pool of [n] features
-* `--grch-build-version [37|38]` - default grch 38; be sure to match your position file/gwas analysis
+* `--grch-build-version 37` - default grch 38; be sure to match your position file/gwas analysis
 * `--verbose` - "PARIS, talk to me"
 * `--overwrite` - screw that last run
+* `--user-defined-knowledge file` - specify candidate gene lists or pathways
+
+<a name="user"></a>
+##### User-defined knowledge
+Sometimes it can be useful to run enrichment analysis on candidate investigation lists. For instance, you may want to check previously identified genes or pathways without spending copious computation resources and time on a full agnostic run. To do this, you will need a **group list** file.
+
+* **Input file**
+
+The first line will start with the nickname you will use to call your file with the `--source` option. This will be followed by section headers, which are indicated by the word GROUP before the section name. For your source nickname and section names, if you want to employ spaces, use an underscore `_` to separate words. Biofilter looks for the first white space to distinguish the source nickname from descriptive information.
+
+Biofilter will restrict its analysis to the groups and genes in your user-defined list. For instance, the pathway-p-value calculated for the "lung" group below will be based on the gene-level p-values for A1BC and D2EF. In the output files, the groups will be listed as "lung" and "liver_cancer"
+
+```bash
+mylist="path/to/candidate_gene_list"
+head $mylist
+```
+```bash
+cancer My custom cancer gene sets # file header: nickname (description)
+GROUP lung (My lung cancer genes) # group header: GROUP name (description)
+A1BC
+D2EF
+GROUP liver_cancer (My liver cancer genes)
+G3HI
+J4KL
+M5NO
+```
+
+* **Calling candidate list**
+
+```bash
+time biofilter.py --knowledge loki-170831.db --grch-build-version 37 \ #biofilter inputs
+--user-defined-knowledge $mylist --source cancer \ # user defined knowledge; note that --source is followed by the first space-delimited term in your candidate gene list
+--paris --paris-position-file $snp --region-file $ld \ # paris input files
+--paris-p-value $sigp --paris-details --prefix $out # paris options
+```
 
 <a name="errors"></a>
 ##### troubleshooting (growing list)
-*note: if you get errors or your input file is being printed to the screen strangely, rewrite the `--` in your code; if you copied from the pdf it is highly likely that you have dashes that are encoded incorrectly because pdf's suck for code sharing and biofilter is trying to read through your input file for the proper commands*
+* note: if you get errors or your input file is being printed to the screen strangely, rewrite the `--` in your code; if you copied from the pdf it is highly likely that you have dashes that are encoded incorrectly because pdf's suck for code sharing and biofilter is trying to read through your input file for the proper commands*
+
+* If you get errors regarding Loki and/or python modules (`APSW module` for instance), you may need to adjust your bash profile to ensure that python is correctly directed to the modules. To do so you can run these lines:
+```bash
+export PYTHONPATH=/media/BurchardRaid01/LabShare/Home/cmak/bin/biofilter/lib/python2.7/site-packages:$PYTHONPATH
+export PYTHONPATH=/media/BurchardRaid01/LabShare/Home/cmak/lib/python2.7/site-packages:$PYTHONPATH
+export PYTHONPATH=/media/BurchardRaid01/LabShare/Home/cmak/lib64/python2.7/site-packages:$PYTHONPATH
+```
 
 <a name="runtime"></a>
 ##### PARIS run times
 
-p-value | approximate run time
---------|--------
-0.05 (default) | 120 min
-0.001      | 75 min
-0.0001         | 40 min
-0.00001             | 20
-0.00000311 (suggestive) | 10 min
-0.0000001556 ( bonferroni ) | 4 min
+\# SNPs / p-value|0.05|0.01|0.001|0.0001
+-----------------|----|----|-----|------
+-                | -  |    |     |            
 
 
 <a name="results"></a>
@@ -678,5 +736,3 @@ treemap(pathways.of.interest,
         inflate.labels=F
 )
 ```
-
-# \# QED \#
