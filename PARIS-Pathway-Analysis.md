@@ -319,14 +319,17 @@ head paris_LD_GALA2_mergedLAT-LATP_noParents_030816_rsID_r2_0.8.txt
 # Set variables
 wd="/media/BurchardRaid01/LabShare/Home/pgoddard/wrkdir_paris_wgsbdr"
 loki="/media/BurchardRaid01/LabShare/Home/pgoddard/bin/loki-170831.db"
-permute="10000" # default # is 1000; recommend at least 10,000
-maxp="0.05" # sets maximum output p-value for PARIS; reduces computation burden if PARIS isn't calculating p-values above cutoff threshold of 0.05
-sigp="0.0001" # sets significance threshold for input data (default is 0.05); recommended if working with WGS or imputed data
-list="kegg" # netpath reactome go # space-delimited list of databases of interests (reduces number of tests and run time)
 today="yymmdd" # set to run date
 ld="/media/BurchardRaid01/LabShare/Home/pgoddard/keys_grm_genesis_gwas/LD_sage_rsq03_snpid_updated_nodup_snp_rsid_merged_r2_0.8.ld" # ld regions
 snp="$wd/SNP_sage_mergedLAT-LATP_noParents_030816_rsID.txt" # position / snp file
 out_sage="p0001_Result_sage_wgsbdr_perm${permute}_kegg_${today}" # name of output
+
+# optional variables
+permute="10000" # default # is 1000; recommend at least 10,000
+maxp="0.05" # sets maximum output p-value for PARIS; reduces computation burden by not calculating p-values above cutoff threshold of 0.05
+sigp="0.0001" # sets significance threshold for input data (default is 0.05); recommended if working with WGS or imputed data, else default is fine
+list="kegg" # netpath reactome go # space-delimited list of databases of interests (reduces number of tests and run time)
+
 
 # Run Paris
 time biofilter.py --knowledge loki-170831.db --grch-build-version 37 --source $list \ # biofilter inputs
@@ -353,7 +356,7 @@ sys     0m3.947s
 * `--source dbSNP KEGG etc.` - limit databases
 * `--region-match-bases [n]` `--region-match-percentage [%]` - replace [x] with numeric value; by default PARIS considers a feature-gene overlap valid if at least one basepair is shared (i.e. default is --region-match-bases 1); higher value requires more overlap; negative value indicates "within n bases of gene"
 * `--paris-p-value [p]` - control p-value threshold of input file for PARIS to consider significant; default = 0.05. this should be adjusted if you are working with whole genome or imputed data (0.05 is too lenient with that many data points)
-* `--paris-permutation-count [n]` - default is 1000 permutations yielding precision of 0.0001 false positives; this gives you a minimum p-value of <0.0001. If you perform 10 permutations, you'll have a min p of <0.1. You sacrifice precision for speed.
+* `--paris-permutation-count [n]` - default is 1000 permutations yielding precision of 0.001 false positives; this gives you a minimum p-value of <0.001. If you perform 10 permutations, you'll have a min p of <0.1. You sacrifice precision for speed. Recommended permutation count is 10,000.
 * `--paris-bin-size [n]` - default 10,000. when PARIS permutes a gene/pathway, it randomly replaces all the features with features of similar size (relative to input SNP/position count, not genomic region size), pulling from a pool of [n] features
 * `--grch-build-version 37` - default grch 38; be sure to match your position file/gwas analysis
 * `--verbose` - "PARIS, talk to me"
