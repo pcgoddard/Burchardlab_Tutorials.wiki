@@ -12,7 +12,7 @@
         + [databse sources](#sources)
     - [2) Prepare input files](#inputs)
         + [SNP/Position file format](#snp)
-        + [get LD Region file format](#ld)
+        + [LD Region file format](#ld)
         + [format SNP/position file](#get_snps)
         + [format LD region file](#get_ld)
     - [3) Run PARIS](#paris)
