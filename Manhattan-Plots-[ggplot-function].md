@@ -123,7 +123,7 @@ png("prefev1_loco_rsid_180322.png", width=1425, height=975)
 print(gg.manhattan(loco_asm_fev, sugg, NA, c(1.5,9), reds.c, "Pre-treatment FEV1 % Predicted - MLMA (LOCO) GWAS Results\n"))
 dev.off()
 ```
-<img alt="gg.manhattan plot with labeled snps" src="https://github.com/pcgoddard/Burchardlab_Tutorials/blob/master/prefev1_loco_rsid_180322.png" width="500"/>
+<img alt="gg.manhattan plot with labeled snps" src="https://github.com/pcgoddard/Burchardlab_Tutorials/blob/master/prefev1_loco_rsid_180322.png" width="800"/>
 
 
 ```r
@@ -133,7 +133,7 @@ png("prefev1_loco_180322.png", width=1425, height=975)
 print(gg.manhattan(loco_asm_fev, NA, NA, c(1.5,9), reds.c, "Pre-treatment FEV1 % Predicted - MLMA (LOCO) GWAS Results\n"))
 dev.off()
 ```
-<img alt="gg.manhattan plot without labeled snps" src="https://github.com/pcgoddard/Burchardlab_Tutorials/blob/master/prefev1_loco_180322.png" width="500"/>
+<img alt="gg.manhattan plot without labeled snps" src="https://github.com/pcgoddard/Burchardlab_Tutorials/blob/master/prefev1_loco_180322.png" width="800"/>
 
 using qqman
 ```r
@@ -150,7 +150,7 @@ print(manhattan(loco_asm_fev,
                 main = "Pre-treatment FEV1 % Predicted - MLMA (LOCO) GWAS Results\nQQman Plot"))
 dev.off()
 ```
-<img alt="qqman plot without labeled snps" src="https://github.com/pcgoddard/Burchardlab_Tutorials/blob/master/prefev1_loco_qqman_rsid_180322.png" width="500"/>
+<img alt="qqman plot without labeled snps" src="https://github.com/pcgoddard/Burchardlab_Tutorials/blob/master/prefev1_loco_qqman_rsid_180322.png" width="800"/>
 
 <a name="colors"></a>
 ### BONUS: How I Choose Color Palettes
