@@ -22,13 +22,17 @@ source: [Getting Genetics Done](http://www.gettinggeneticsdone.com/2010/01/gwas-
 2. Define external significance and suggestive thresholds for data and plots (or edit `# add genome-wide sig and sugg lines` section in the function code)
 2. Copy and paste the script [below](#script) into your environment then call the function:
 ```r
-# define external thresholds
-sig = 8e-5
-sugg = 1e-6
+# Variables ====
+mypalette <- c("#E2709A", "#CB4577", "#BD215B", "#970F42", "#75002B") # chr color palette
+mysnps <- c("rs11801961","rs116558464","rs61703161") # snps to highlight
+sig = 5e-8 # significant threshold line
+sugg = 1e-6 # suggestive threshold line
 
-gg.manhattan(gwas, threshold=1e-6, hlight=mysnps, 
-  col=mypalette, ylims=c(0,10), 
-  title="My Manhattan Plot")
+# Define Function ====
+# see below
+
+# Run Function ====
+gg.manhattan(gwas, threshold=1e-6, hlight=mysnps, col=mypalette, ylims=c(0,10), title="My Manhattan Plot")
 ```
 * **`df`** = input dataframe: SNP CHR BP P (script is capital sensitive)
 * **`threshold`** = numeric value or NA; label snps with pvalue < threshold
