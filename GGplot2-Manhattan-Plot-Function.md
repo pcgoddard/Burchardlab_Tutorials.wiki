@@ -10,8 +10,9 @@ March 22 2017
 * [Example Plots](#examples)
 * [BONUS: How I Choose Color Palettes](#colors)
 
-source: [R Graph Gallery](https://www.r-graph-gallery.com/wp-content/uploads/2018/02/Manhattan_plot_in_R.html)
-source: [Getting Genetics Done](http://www.gettinggeneticsdone.com/2010/01/gwas-manhattan-plots-and-qq-plots-using.html)
+Based on the code from [R Graph Gallery](https://www.r-graph-gallery.com/wp-content/uploads/2018/02/Manhattan_plot_in_R.html)
+
+second ref: [Getting Genetics Done](http://www.gettinggeneticsdone.com/2010/01/gwas-manhattan-plots-and-qq-plots-using.html)
 
 <a name="motivation"></a>
 ***Motivation***: *the qqman package in R has a manhattan plot function that is very efficient but limited in customization options. Of particular note, it is difficult to annotate manhattan plots (highlight SNPs or label SNPs below a certain p-value threshold) in a visually pleasing & legible manner. Here I provide a function to make manhattan plots in R with full ggplot customizability.*
