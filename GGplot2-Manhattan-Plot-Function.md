@@ -32,7 +32,7 @@ sugg = 1e-6 # suggestive threshold line
 # see below
 
 # Run Function ====
-gg.manhattan(gwas, threshold=1e-6, hlight=mysnps, col=mypalette, ylims=c(0,10), title="My Manhattan Plot")
+gg.manhattan(df, threshold=1e-6, hlight=mysnps, col=mypalette, ylims=c(0,10), title="My Manhattan Plot")
 ```
 * **`df`** = input dataframe: SNP CHR BP P (script is capital sensitive)
 * **`threshold`** = numeric value or NA; label snps with pvalue < threshold
@@ -165,10 +165,10 @@ reds <- c("#FF817E", "#E9534F", "#D92B26", "#AE1612", "#870300")
 ```
 * you can adjust color brightness, saturation, and contrast by **shifting the dots** in the middle of the color wheel or toggling the **fine tune** options
 * To create three palettes with different tones within one color family, I used the `adjacent 3 colors option` Below are 3 example palettes.
-    * [3 "blue" palettes](http://paletton.com/export/index.php)
-    * [3 "red" palettes](http://paletton.com/export/index.php)
-    * [3 "green" palettes](http://paletton.com/export/index.php)
-* to get the html table like the ones I've linked here go to the **bottom R corner** --> `TABLES/EXPORT` --> `as HTML`
+    * [3 blue-hue palettes](http://paletton.com/#uid=53G0p0ks-tYhHBXmJvnuHnX-0iU)
+    * [3 red-hue palettes](http://paletton.com/#uid=5000k0kqprfgbzFl8tjsJlOxCgW)
+    * [3 green-hue palettes](http://paletton.com/#uid=b2A2U2a0kqprfgbzFl8tjsJlOxCgW)
+* to get a save-able html table, go to the **bottom R corner** --> `TABLES/EXPORT` --> `as HTML`
 
 Here is a sample of a complex color palette scheme I have used for manhattan plots in a project that employed multiple phenotypes and multiple GWAS methods:
 ```R
