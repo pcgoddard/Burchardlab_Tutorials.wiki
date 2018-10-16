@@ -2,9 +2,9 @@
 ### Notes by: Pagé Goddard
 ### Tutorial session by: Jennifer Liberto
 ___
-### Contents
+### Tutorial Contents
 * [`ls` - Looking in Directories](#ls)
-* [Permissions](#permissions)
+* [`chmod` - Permissions](#permissions)
 * [`cd` - Changing Directories](#cd)
 * [`less` - Read files](#less)
 * [`screen` - Screen a command](#screen)
@@ -12,10 +12,21 @@ ___
 
 <a name="ls"></a>
 ### look at your directory contents
+
+*here are a few commands to list the contents of your directory. The core command is* `ls`*,which is short for "list." There are [more flags](https://www.tecmint.com/15-basic-ls-command-examples-in-linux/) (a flag is a *`-` + alphanumeric* symbol that tells the command to do something specific) that can be added for greater flexibility of the command, but here are some basics*
+
 * `ls` lists just the file and subfolder names in your directory
 * `ls -1` does the same, but puts it all in a single column
 * `ll` lists contents with permissions, size, and date information
 * `ls -lrta` list in reverse time, anything (lists latest last in list)
+
+for example:
+
+`ls mydir
+
+myfile1  myfile4
+myfile2  myfile5
+myfile3`
 
 <a name="permissions"></a>
 ### permissions
