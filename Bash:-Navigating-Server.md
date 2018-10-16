@@ -81,6 +81,8 @@ path/to/desired/directory # you are now in the directory you asked for
 ### run a process in the background
 *this is especially useful if you are running an automated script that will take a while and doesn't require interaction after it starts*
 
+* note: on a Sun Grid server, you would use `qsub` to submit jobs to the cluster computer, rather than running screens in the background as will be described here.
+
 start a new screen
 ```bash
 screen 
@@ -130,4 +132,4 @@ scp username@hostname.edu:path/to/file/filename.csv ~/Desktop
 
 Angel's step-by-step instructions for setting up `FileZilla` can be found on the Wiki [here](https://wiki.library.ucsf.edu/display/UAC/How+to+transfer+files+between+cesar+and+your+desktop+with+your+private+key)
 
-## Congrats! you can now read your data into R studio from your personal computer
+### Congrats! you can now read your data into R studio/excel/your favorite program on your personal computer
