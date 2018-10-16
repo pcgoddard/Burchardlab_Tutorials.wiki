@@ -15,6 +15,8 @@ ___
 
 *here are a few commands to list the contents of your directory. The core command is* `ls`*,which is short for "list." There are [more flags](https://www.tecmint.com/15-basic-ls-command-examples-in-linux/) (a flag is a *`-` + alphanumeric* symbol that tells the command to do something specific) that can be added for greater flexibility of the command, but here are some basics*
 
+the typical format is: `ls` + `path/to/your/directory`
+
 * `ls` lists just the file and subfolder names in your directory
 * `ls -1` does the same, but puts it all in a single column
 * `ll` lists contents with permissions, size, and date information
@@ -22,23 +24,41 @@ ___
 
 for example:
 
-`ls mydir
+```bash
+ls mydir
 myfile1  myfile4
 myfile2  myfile5
-myfile3`
+myfile3
+```
+
+note: to look in your **current directory** you can simply enter `ls` without including the directory path.
 
 <a name="permissions"></a>
 ### permissions
+
+*to help you understand which files and directories you and others have permission to access and what you can do with them*
+
 `drwxr-xr`-- *example 1*
 `-rwxr-xr`-- *example 2*
 
 * initial `d` = directory; `-` = file
-* `w` = can write
-* `x` = can execute
-* `r` = can read
+* `w` = can write (can alter this file/directory and save it)
+* `x` = can execute (can run this script)
+* `r` = can read (can read this file/directory)
 
 <a name="cd"></a>
 ### changing directories
+
+*because no one can spend his/her entire life in one room alone...*
+
+* `pwd` - `print working directory` tells you where you are right now
+* `cd` - `change directory` tells the computer you want to move; you do need to tell it *where* you want to move to (i.e. which directory)
+* `~` - root directory; the common ancestor of all your directories, if you will. **never try to remove this**
+* `.` - shorthand for current directory (whatever it is)
+* `..` - shorthand for parent directory (whatever directory contains your current directory); these can stack
+    - eg: in `~/user/you/project/data`, `data` is your current directory (`.`), `project` is your parent directory (`..`), `you` is the grand-parent directory (`../..`), etc.
+    - using `..` means that the path you provide is a **relative path** - meaning that it is relative to your current directory
+    - the **absolute path** is the path from the root directory `~`
 
 ```bash
 pwd
