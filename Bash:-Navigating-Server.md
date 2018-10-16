@@ -23,7 +23,6 @@ ___
 for example:
 
 `ls mydir
-
 myfile1  myfile4
 myfile2  myfile5
 myfile3`
